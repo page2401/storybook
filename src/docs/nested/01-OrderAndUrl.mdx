@@ -1,0 +1,13 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Benchmark/04. 目录结构与路由取舍/Nested/01. 排序前缀与 URL" />
+
+# 嵌套子页 A：排序前缀与 URL 纯净度权衡
+
+在母版目录 `docs/04-directory/nested/` 中，文件名使用 `01-order-and-url.md` 以保证在 Git 与代码编辑器中按阅读先后顺序排列。当派生至 **Storybook v10 (`src/docs/nested/01-OrderAndUrl.mdx`)** 时，呈现出独特的工程权衡：
+
+- **物理文件名不进入线上 URL**：线上查询串路由完全由 `<Meta title="Benchmark/04. 目录结构与路由取舍/Nested/01. 排序前缀与 URL" />` 生成（对应 Story ID 为 `benchmark-04-目录结构与路由取舍-nested-01-排序前缀与-url--docs`）；
+- **侧栏标题与 ID 强耦合**：由于 `<Meta title>` 同时决定了左侧树节点文案与 URL 中的 `id` 参数，若在标题中保留 `01.` 序号以便读者定位，该序号也会连同中文标题一并编码进 `?path=/docs/...` 与 `iframe.html?id=...` 查询参数中。
+
+- <a href="./iframe.html?id=benchmark-04-目录结构与路由取舍--docs&viewMode=docs&chapter=04-directory" target="_self">返回《04. 目录结构与路由取舍》</a>
+- <a href="./iframe.html?id=benchmark-04-目录结构与路由取舍-nested-02-多级子目录与侧栏--docs&viewMode=docs" target="_self">下一篇：《嵌套子页 B：多级子目录与侧边栏同步机制》</a>

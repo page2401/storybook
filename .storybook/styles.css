@@ -1,0 +1,84 @@
+/* Local zero-CDN typography & dark-mode overrides for Storybook Docs MDX */
+.sbdocs.sbdocs-wrapper {
+  font-family: var(--sb-font-sans);
+  padding: 2rem 1.5rem 4rem;
+}
+
+.sbdocs.sbdocs-content {
+  max-width: 900px;
+  font-family: var(--sb-font-sans);
+}
+
+.sbdocs h1,
+.sbdocs h2,
+.sbdocs h3,
+.sbdocs h4,
+.sbdocs p,
+.sbdocs li,
+.sbdocs td,
+.sbdocs th,
+.sbdocs blockquote,
+.sbdocs details,
+.sbdocs summary {
+  font-family: var(--sb-font-sans) !important;
+  color: var(--sb-prose-fg) !important;
+}
+
+.sbdocs code:not(pre code) {
+  font-family: var(--sb-font-mono) !important;
+  font-size: 0.875em;
+  padding: 0.15em 0.4em;
+  border-radius: 4px;
+  background-color: rgba(148, 163, 184, 0.18);
+  color: var(--sb-prose-fg);
+}
+
+.sbdocs table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0 1.5rem;
+}
+
+.sbdocs th,
+.sbdocs td {
+  border: 1px solid var(--sb-border) !important;
+  padding: 8px 12px !important;
+}
+
+.sbdocs th {
+  background-color: var(--sb-surface) !important;
+  font-weight: 600;
+}
+
+.sbdocs blockquote {
+  margin: 14px 0;
+  padding: 10px 16px;
+  border-left: 4px solid #64748b;
+  background-color: var(--sb-surface);
+  border-radius: 0 6px 6px 0;
+}
+
+.sbdocs details {
+  margin: 16px 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--sb-border);
+  background-color: var(--sb-surface);
+}
+
+.sbdocs details > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.sbdocs .katex {
+  font-size: 1.06em;
+  color: var(--sb-prose-fg);
+}
+
+.sbdocs .katex-display {
+  margin: 1.15em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0.25rem 0;
+}

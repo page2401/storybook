@@ -1,0 +1,14 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Benchmark/04. 目录结构与路由取舍/Nested/02. 多级子目录与侧栏" />
+
+# 嵌套子页 B：多级子目录与侧边栏同步机制
+
+在纯 Markdown 母版仓库中，新增一篇子目录文档无需修改任何外部配置文件；而在 **Storybook v10 (`10.6.9`)** 中：
+
+1. 只要新建 `.mdx` 文件匹配 `.storybook/main.ts` 的 `../src/docs/**/*.mdx` 通配符，Storybook 便会自动将其编入 `storybook-static/index.json` 索引，无需手工在配置中逐条注册路由（防“孤岛页”）；
+2. 多级分组名直接写在文档自身的 `<Meta title="Benchmark/04. 目录结构与路由取舍/Nested/02. 多级子目录与侧栏" />` 中，无需散落 `_category_.json` 或 `_sidebar.md` 控制文件；
+3. 若需精确指定跨分组排序，则在 `.storybook/preview.tsx` 的 `parameters.options.storySort.order` 数组中统一声明。
+
+- <a href="./iframe.html?id=benchmark-04-目录结构与路由取舍-nested-01-排序前缀与-url--docs&viewMode=docs" target="_self">返回上一篇：《嵌套子页 A：排序前缀与 URL 纯净度权衡》</a>
+- <a href="./iframe.html?id=benchmark-04-目录结构与路由取舍--docs&viewMode=docs&chapter=04-directory" target="_self">返回《04. 目录结构与路由取舍》</a>

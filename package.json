@@ -1,0 +1,31 @@
+{
+  "name": "@page2401/storybook",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "SSG Benchmark Submodule — Storybook v10 (10.6.9 · @storybook/react-vite + @storybook/addon-docs MDX 3 + KaTeX + Mermaid 12)",
+  "scripts": {
+    "dev": "storybook dev -p 6006 --no-open",
+    "build": "storybook build -o storybook-static && node scripts/postbuild.mjs",
+    "preview": "npx http-server storybook-static -p 6006"
+  },
+  "dependencies": {
+    "katex": "0.19.1",
+    "mermaid": "12.3.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "rehype-katex": "7.0.1",
+    "remark-gfm": "4.0.1",
+    "remark-math": "6.0.0"
+  },
+  "devDependencies": {
+    "@storybook/addon-docs": "10.6.9",
+    "@storybook/react-vite": "10.6.9",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.0",
+    "storybook": "10.6.9",
+    "typescript": "5.9.3",
+    "vite": "8.4.0"
+  }
+}

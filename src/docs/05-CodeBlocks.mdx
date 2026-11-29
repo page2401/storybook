@@ -1,0 +1,136 @@
+import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { CodeBlock } from '../components/CodeBlock';
+import { CodeTabs } from '../components/CodeTabs';
+import * as CodeTabsStories from '../components/CodeTabs.stories';
+
+<Meta title="Benchmark/05. 高阶代码块与语法高亮" />
+
+export const RESOLVE_ROUTE_TS = `export interface RouteContext {
+  basePath: string
+  slug: string
+  cleanUrls: boolean
+}
+
+export function resolveRoute(ctx: RouteContext): string {
+  const prefix = ctx.basePath.endsWith('/') ? ctx.basePath : \`\${ctx.basePath}/\`
+  const normalized = ctx.slug.replace(/^\\/+|\\/+$/g, '')
+  if (!normalized || normalized === 'index') return prefix
+  return ctx.cleanUrls ? \`\${prefix}\${normalized}/\` : \`\${prefix}\${normalized}.html\`
+}
+
+export const formatDocRoute = resolveRoute`;
+
+export const BENCHMARK_JSON = `{
+  "id": "storybook-benchmark",
+  "strictZeroCdn": true,
+  "nojekyll": true,
+  "routeStyle": "query-story-id",
+  "markdown": {
+    "mathEngine": "katex",
+    "diagramEngine": "mermaid",
+    "codeWorkshop": "csf3-canvas"
+  }
+}`;
+
+export const DIFF_PATCH = ` export function mountSubsite(baseDir: string, subPath: string): string | null {
+-  const cleanRel = decodeURIComponent(subPath).replace(/\\.\\./g, '')
+-  return \`\${baseDir}/\${cleanRel}\`
++  const resolvedBase = path.resolve(baseDir)
++  const target = path.resolve(resolvedBase, decodeURIComponent(subPath).replace(/^\\/+/, ''))
++  return target.startsWith(\`\${resolvedBase}\${path.sep}\`) ? target : null
+ }`;
+
+export const RUNTIME_TAB_ITEMS = [
+  {
+    label: 'Node.js (package.json)',
+    language: 'bash',
+    filename: 'package.json',
+    code: 'npm ci && npm run build',
+  },
+  {
+    label: 'Deno 2 (deno.json)',
+    language: 'bash',
+    filename: 'deno.json',
+    code: 'deno task build',
+  },
+  {
+    label: 'Python (requirements.txt)',
+    language: 'bash',
+    filename: 'requirements.txt',
+    code: 'pip install -r requirements.txt && sphinx-build -b dirhtml . _build/dirhtml',
+  },
+  {
+    label: 'Ruby (Gemfile)',
+    language: 'bash',
+    filename: 'Gemfile',
+    code: 'bundle install && bundle exec jekyll build',
+  },
+];
+
+# 05. 高阶代码块与语法高亮
+
+在组件库研发文档领域，**Storybook v10** 与 **dumi v2** 代表了两种截然不同的交互式代码块哲学：`dumi` 默认把 Markdown 中的 ```` ```tsx ```` 代码块直接编译为实时组件实例（纯静态展示反而须加 `| pure`），而 **Storybook 坚持 CSF 3（Component Story Format）关注点分离**——Markdown 围栏代码块始终保持纯静态源码高亮，可交互示例则封装为类型受控的 `*.stories.tsx` 并通过 `<Canvas of={...} />` 嵌入文档（同时覆盖数学公式与代码块等全部基准能力）。
+
+## 1. 代码块文件名标题栏与基础语法高亮
+
+Storybook 内置 `<Source>` 组件仅提供基础 Prism 着色与复制按钮，不包含文件名标题栏。通过封装轻量 React `<CodeBlock title="scripts/resolve-route.ts" />` 组件，可在保留标准 `<pre><code>` 语义结构的同时渲染清晰的文件路径顶栏（包含 `resolveRoute` 与 `formatDocRoute` 路由解析函数）：
+
+<CodeBlock
+  title="scripts/resolve-route.ts"
+  language="ts"
+  code={RESOLVE_ROUTE_TS}
+/>
+
+当然，也可以直接使用原生 GFM ```` ```ts ```` 围栏代码块由 Storybook `CodeOrSourceMdx` 渲染：
+
+```ts
+export function resolveStoryIframeUrl(basePath: string, storyId: string): string {
+  const normalizedBase = basePath.endsWith('/') ? basePath : `${basePath}/`
+  return `${normalizedBase}iframe.html?id=${encodeURIComponent(storyId)}&viewMode=docs`
+}
+```
+
+## 2. 关键行聚焦与高亮（Line Highlighting `{3,7-9}`）
+
+聚焦展示第 `3` 行（`strictZeroCdn`）与第 `7–9` 行（数学公式 `katex`、流程图 `mermaid` 与 `csf3-canvas` 代码块工坊配置），并显式校验 `nojekyll` 静态部署标记：
+
+<CodeBlock
+  title="benchmark.config.json"
+  language="json"
+  highlightLines={[3, 7, 8, 9]}
+  code={BENCHMARK_JSON}
+/>
+
+## 3. 代码增删对比着色（Diff Highlighting）
+
+通过 `<CodeBlock language="diff" />` 渲染带红绿语义边条与行号对齐的补丁对比块：
+
+<CodeBlock
+  title="scripts/mount-subsite.patch"
+  language="diff"
+  code={DIFF_PATCH}
+/>
+
+## 4. 多语言运行时命令组（`<CodeTabs>` 组件实例 vs `<Canvas>` 故事画布）
+
+首先直接在 MDX 正文中挂载交互式 `<CodeTabs />` 组件切换四大语言工具链构建命令：
+
+<CodeTabs items={RUNTIME_TAB_ITEMS} />
+
+进一步利用 Storybook 独有的 `<Canvas of={CodeTabsStories.RuntimeCommands} />` 绑定 `src/components/CodeTabs.stories.tsx` 中的真实 CSF 故事——读者既可在画布中直接点击切换 Tab，也可随时跳转到左侧 `Components / CodeTabs` 工坊使用 Controls 面板在线编辑 Props：
+
+<Canvas of={CodeTabsStories.RuntimeCommands} />
+
+## 5. 组件研发工作台与主流代码高亮引擎对照小结
+
+| 高亮 / 组件沙盒引擎代表 | 典型采用框架 | 构建产物架构 | 原生标题栏 / 行高亮 | 交互式组件预览机制 |
+| :--- | :--- | :--- | :--- | :--- |
+| **CSF 3 Canvas + Prism (`SyntaxHighlighter`)** | **Storybook v10** (`@storybook/react-vite` + `@storybook/addon-docs`) | ⚠️ Manager 工作台壳层 + Preview `iframe.html` 双包分离 | ⚠️ 需自定义 `<CodeBlock>` 扩展 | ✅ `*.stories.tsx` 强类型故事 + `<Canvas of={...} />` + `react-docgen` 自动属性表 |
+| **Live TSX 沙盒 + Prism** | **dumi v2** (Umi 4 + Webpack 5) | ⚡ 单层 React SPA 按需分片 | ✅ `[title]` + `{3,7-9}` | ⚡ 默认编译 ```` ```tsx ```` 为实时组件（纯静态须加 `\| pure`） |
+| **Shiki / Expressive Code / Twoslash** | VitePress、Starlight、Fumadocs、Rspress、Vocs、SveltePress | ✅ 构建期纯静态内联样式 | ✅ `[!code hl]` / `{1,3-5}` | ⚡ SveltePress 支持 `svelte live` |
+| **Pygments / Syntect / Chroma / Giallo** | MkDocs Material、Zensical、Sphinx、Hugo、Zola、Shiroa | ✅ 零运行时 JS 静态 HTML | ✅ `hl_lines` / `zebraw` | ❌ 纯静态代码块 |
+
+---
+
+章节快速跳转：<a href="./iframe.html?id=benchmark-00-基准总览--docs&viewMode=docs&chapter=index" target="_self">00. 基准总览</a> · <a href="./iframe.html?id=benchmark-01-专属标注与元数据--docs&viewMode=docs&chapter=01-annotations" target="_self">01. 专属标注与元数据</a> · <a href="./iframe.html?id=benchmark-02-流程图与时序图--docs&viewMode=docs&chapter=02-diagrams" target="_self">02. 流程图与时序图</a> · <a href="./iframe.html?id=benchmark-03-数学公式排版--docs&viewMode=docs&chapter=03-math" target="_self">03. 数学公式排版</a>
+

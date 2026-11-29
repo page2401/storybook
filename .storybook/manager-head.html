@@ -1,0 +1,65 @@
+<style>
+  :root, body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif !important;
+  }
+
+  html[data-theme="dark"],
+  html.dark {
+    color-scheme: dark;
+  }
+</style>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var syncing = false;
+
+    function propagateToPreview(mode) {
+      try {
+        var iframe = document.getElementById('storybook-preview-iframe');
+        if (iframe && iframe.contentDocument && iframe.contentDocument.documentElement) {
+          var childRoot = iframe.contentDocument.documentElement;
+          childRoot.setAttribute('data-theme', mode);
+          childRoot.classList.toggle('dark', mode === 'dark');
+        }
+      } catch (e) {}
+    }
+
+    function applyMode(mode) {
+      if (mode !== 'dark' && mode !== 'light') return;
+      syncing = true;
+      if (root.getAttribute('data-theme') !== mode) {
+        root.setAttribute('data-theme', mode);
+      }
+      root.classList.toggle('dark', mode === 'dark');
+      propagateToPreview(mode);
+      syncing = false;
+    }
+
+    var attr = root.getAttribute('data-theme');
+    if (attr === 'dark' || attr === 'light') {
+      applyMode(attr);
+    } else if (root.classList.contains('dark')) {
+      applyMode('dark');
+    }
+
+    var observer = new MutationObserver(function (mutations) {
+      if (syncing) return;
+      for (var i = 0; i < mutations.length; i++) {
+        var m = mutations[i];
+        if (m.attributeName === 'data-theme') {
+          var dt = root.getAttribute('data-theme');
+          if (dt === 'dark' || dt === 'light') applyMode(dt);
+        } else if (m.attributeName === 'class') {
+          applyMode(root.classList.contains('dark') ? 'dark' : 'light');
+        }
+      }
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || typeof ev.data !== 'object') return;
+      var t = ev.data.theme || ev.data.appearance;
+      if (t === 'dark' || t === 'light') applyMode(t);
+    });
+  })();
+</script>

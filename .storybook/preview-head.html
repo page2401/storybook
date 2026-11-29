@@ -1,0 +1,101 @@
+<style>
+  :root {
+    --sb-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --sb-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sb-prose-fg: #1e293b;
+    --sb-prose-bg: #ffffff;
+    --sb-surface: #f8fafc;
+    --sb-border: rgba(148, 163, 184, 0.32);
+    --sb-muted: #64748b;
+    --sb-badge-info: #0275c5;
+    --sb-badge-tip: #059669;
+    --sb-badge-warning: #b45309;
+    --sb-badge-danger: #dc2626;
+    --sb-badge-neutral: #475569;
+  }
+
+  html[data-theme="dark"],
+  html.dark {
+    color-scheme: dark;
+    --sb-prose-fg: #e2e8f0;
+    --sb-prose-bg: #0f172a;
+    --sb-surface: #1e293b;
+    --sb-border: rgba(148, 163, 184, 0.24);
+    --sb-muted: #94a3b8;
+    --sb-badge-info: #38bdf8;
+    --sb-badge-tip: #34d399;
+    --sb-badge-warning: #fbbf24;
+    --sb-badge-danger: #f87171;
+    --sb-badge-neutral: #cbd5e1;
+  }
+
+  html[data-theme="dark"] body,
+  html.dark body,
+  html[data-theme="dark"] .sbdocs.sbdocs-wrapper,
+  html.dark .sbdocs.sbdocs-wrapper {
+    background-color: var(--sb-prose-bg) !important;
+    color: var(--sb-prose-fg) !important;
+  }
+</style>
+<script>
+  (function () {
+    var root = document.documentElement;
+    var syncing = false;
+
+    function applyMode(mode) {
+      if (mode !== 'dark' && mode !== 'light') return;
+      syncing = true;
+      if (root.getAttribute('data-theme') !== mode) {
+        root.setAttribute('data-theme', mode);
+      }
+      if (mode === 'dark' && !root.classList.contains('dark')) {
+        root.classList.add('dark');
+      } else if (mode === 'light' && root.classList.contains('dark')) {
+        root.classList.remove('dark');
+      }
+      syncing = false;
+    }
+
+    function readInitialMode() {
+      var attr = root.getAttribute('data-theme');
+      if (attr === 'dark' || attr === 'light') return attr;
+      if (root.classList.contains('dark')) return 'dark';
+      try {
+        if (window.parent && window.parent !== window && window.parent.document) {
+          var parentRoot = window.parent.document.documentElement;
+          var parentAttr = parentRoot.getAttribute('data-theme');
+          if (parentAttr === 'dark' || parentAttr === 'light') return parentAttr;
+          if (parentRoot.classList.contains('dark')) return 'dark';
+        }
+      } catch (e) {}
+      try {
+        var saved = localStorage.getItem('theme') || localStorage.getItem('vitepress-theme-appearance');
+        if (saved === 'dark' || saved === 'light') return saved;
+      } catch (e) {}
+      return null;
+    }
+
+    var initial = readInitialMode();
+    if (initial) applyMode(initial);
+
+    var observer = new MutationObserver(function (mutations) {
+      if (syncing) return;
+      for (var i = 0; i < mutations.length; i++) {
+        var m = mutations[i];
+        if (m.attributeName === 'data-theme') {
+          var dt = root.getAttribute('data-theme');
+          if (dt === 'dark' || dt === 'light') applyMode(dt);
+        } else if (m.attributeName === 'class') {
+          applyMode(root.classList.contains('dark') ? 'dark' : 'light');
+        }
+      }
+    });
+    observer.observe(root, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+
+    window.addEventListener('message', function (ev) {
+      if (!ev || !ev.data || typeof ev.data !== 'object') return;
+      var t = ev.data.theme || ev.data.appearance;
+      if (t === 'dark' || t === 'light') applyMode(t);
+    });
+  })();
+</script>

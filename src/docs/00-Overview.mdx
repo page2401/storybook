@@ -1,0 +1,33 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import { Badge } from '../components/Badge';
+
+<Meta title="Benchmark/00. 基准总览" />
+
+# Storybook v10 Docs 静态网站生成基准实测 <Badge type="info">v10.6.9</Badge> <Badge type="tip">MDX 3 + CSF 3</Badge>
+
+本站点由独立仓库 [`page2401/storybook`](https://github.com/page2401/storybook) 构建，基于主仓库 `page2401.github.io/docs/` 的标准 GFM 原始母版派生适配而来，用于与蚂蚁集团 **dumi v2 (`2.4.57`)** 横向对比组件研发型工作台鼻祖 **Storybook v10 (`10.6.9` · `@storybook/react-vite` + `@storybook/addon-docs`)** 在 MDX 3 编译契约、`<Canvas of={...} />` 受控组件故事画布、Mermaid 12 图表、KaTeX 数学公式与双层（Manager 壳层 + Preview `iframe.html`）架构上的真实工程表现。
+
+## 五大基准测试章节与组件工坊导航
+
+| 章节入口 | 测试维度 | Storybook v10 (`10.6.9`) 核心实测特征 |
+| :--- | :--- | :--- |
+| <a href="./iframe.html?id=benchmark-01-专属标注与元数据--docs&viewMode=docs&chapter=01-annotations" target="_self">01. 专属标注与元数据</a> | 专属标注与 `<Meta>` 契约 | 废除 YAML Frontmatter，强制以 `<Meta title="..." />` 声明侧栏拓扑；通过 `<Callout>` 与 `<Canvas of={CalloutStories.Warning} />` 嵌入真实受控组件画布；未内置 GFM `> [!NOTE]` 解析器 |
+| <a href="./iframe.html?id=benchmark-02-流程图与时序图--docs&viewMode=docs&chapter=02-diagrams" target="_self">02. 流程图与时序图</a> | 流程图与时序图 | 在 `.storybook/preview.tsx` 复写 `docs.components.code` 拦截 `language-mermaid` 围栏，本地直连 `mermaid@12.3.0` 渲染矢量 `<svg>` 图表并同步亮暗主题 |
+| <a href="./iframe.html?id=benchmark-03-数学公式排版--docs&viewMode=docs&chapter=03-math" target="_self">03. 数学公式排版</a> | 数学公式排版 | 揭示 `analyze-mdx.ts` 索引器与 `mdx-plugin` 的双重解析断层；采用 `<MathFormula>` + ```` ```math ```` + `rehype-katex@7.0.1` + Vite 本地打包 `katex@0.19.1` `.woff2` 字体 |
+| <a href="./iframe.html?id=benchmark-04-目录结构与路由取舍--docs&viewMode=docs&chapter=04-directory" target="_self">04. 目录结构与路由取舍</a> | `<Meta title>` 虚拟树与双路由 | 侧栏树完全由 `<Meta title="A/B/C" />` 字符串决定，与物理目录解耦；v10 `index.json` (v5) 原生保留中文 Unicode Story ID，同时暴露 Manager 与 `iframe.html` 双路由 |
+| <a href="./iframe.html?id=benchmark-05-高阶代码块与语法高亮--docs&viewMode=docs&chapter=05-code-blocks" target="_self">05. 高阶代码块与语法高亮</a> | CSF 画布 vs `dumi` 沙盒 | 对比 `dumi` 默认编译 `tsx` 代码块（纯展示须加 `\| pure`）与 Storybook 严格分离 `*.stories.tsx` + `<Canvas of={CodeTabsStories.RuntimeCommands} />` 的工程权衡 |
+| <a href="./iframe.html?id=components-callout--docs&viewMode=docs" target="_self">Components / Callout</a> & <a href="./iframe.html?id=components-codetabs--docs&viewMode=docs" target="_self">CodeTabs</a> | 真实 CSF 3 组件工坊 | 开启 `tags: ['autodocs']`，由 `react-docgen` 自动提取 TypeScript Props 表格并提供交互式 Controls 实时调参面板 |
+
+## 子模块精确锁定依赖版本档案
+
+| 依赖模块 | 精确锁定版本 | 在本子站中的职责 |
+| :--- | :--- | :--- |
+| `storybook` | `10.6.9` | Storybook v10 核心 CLI、Manager 双栏工作台壳层与静态构建器 |
+| `@storybook/react-vite` | `10.6.9` | React 19 + Vite 8 框架预设与 `react-docgen` 类型提取管线 |
+| `@storybook/addon-docs` | `10.6.9` | MDX 3 文档编译器（`@mdx-js/mdx` v3）与 `<Meta>` / `<Canvas>` / `<Controls>` 文档积木 |
+| `react` / `react-dom` | `19.3.1` | 底层 UI 运行时与组件故事挂载环境 |
+| `vite` / `@vitejs/plugin-react` | `8.4.0` / `6.3.0` | 高速 Rolldown / ESM 构建底座与预览端资产打包器 |
+| `remark-gfm` | `4.0.1` | 为 MDX 3 补齐标准 GFM 表格、删除线与任务列表 AST 解析能力 |
+| `remark-math` / `rehype-katex` | `6.0.0` / `7.0.1` | 构建期将不含裸花括号的 `$...$` 与 ```` ```math ```` 围栏预编译为静态 KaTeX HTML + MathML 节点 |
+| `katex` | `0.19.1` | 数学公式排版样式表、`<MathFormula>` 行内渲染器与本地 `.woff2` 字体资源（满足 `strictZeroCdn: true`） |
+| `mermaid` | `12.3.0` | 第 12 代流程图、时序图与状态机本地 SVG 渲染引擎 |
