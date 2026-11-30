@@ -1,6 +1,7 @@
-import { Canvas, Meta } from '@storybook/addon-docs/blocks';
+import { ArgTypes, Canvas, Controls, Meta } from '@storybook/addon-docs/blocks';
 import { CodeBlock } from '../components/CodeBlock';
 import { CodeTabs } from '../components/CodeTabs';
+import * as CalloutStories from '../components/Callout.stories';
 import * as CodeTabsStories from '../components/CodeTabs.stories';
 
 <Meta title="Benchmark/05. 高阶代码块与语法高亮" />
@@ -121,7 +122,17 @@ export function resolveStoryIframeUrl(basePath: string, storyId: string): string
 
 <Canvas of={CodeTabsStories.RuntimeCommands} />
 
-## 5. 组件研发工作台与主流代码高亮引擎对照小结
+## 5. Storybook 独门组件车间：`<Controls />` 实时拨盘调参台与 `<ArgTypes />` 自动属性表
+
+区别于普通文档框架只能展示静态组件截图或只读表格，Storybook Addon Docs 允许直接在 MDX 文档内将 `<Canvas of={CalloutStories.Tip} />` 与 **`<Controls of={CalloutStories.Tip} />`** 双向绑定——读者可在下方表格中直接点选 `inline-radio` 切换 `note / tip / important / warning / caution` 五种状态或实时改写 `title` 文本，上方画布实例即刻联动重绘；同时 `<ArgTypes />` 基于 `react-docgen-typescript` 从组件源码自动抽取静态 Props 契约：
+
+<Canvas of={CalloutStories.Tip} />
+
+<Controls of={CalloutStories.Tip} />
+
+<ArgTypes of={CodeTabsStories.RuntimeCommands} />
+
+## 6. 组件研发工作台与主流代码高亮引擎对照小结
 
 | 高亮 / 组件沙盒引擎代表 | 典型采用框架 | 构建产物架构 | 原生标题栏 / 行高亮 | 交互式组件预览机制 |
 | :--- | :--- | :--- | :--- | :--- |
